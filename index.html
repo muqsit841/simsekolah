@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM-Sekolah Pro • Liquid Glass Edition</title>
+    
+    <!-- External Libraries (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    
+    <!-- Local Assets -->
+    <link rel="stylesheet" href="styles.css?v=20261215">
+    <script src="app.js?v=20261215" defer></script>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-blue-50/70 to-indigo-100/60 text-slate-800 dark:bg-none dark:bg-slate-950 dark:text-white min-h-screen overflow-x-hidden">
+
+    <!-- Ambient Aurora Orbs -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full blur-3xl opacity-35 bg-blue-400 dark:bg-blue-600 animate-pulse"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full blur-3xl opacity-30 bg-indigo-300 dark:bg-purple-600"></div>
+        <div class="absolute -bottom-32 left-1/3 w-80 h-80 rounded-full blur-3xl opacity-25 bg-cyan-300 dark:bg-cyan-500"></div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden">
+        <div id="toast-box" class="px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold text-white backdrop-blur-xl border border-white/20 bg-emerald-600/95">
+            <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+            <span id="toast-msg">Berhasil!</span>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- 1. GERBANG LOGIN MULTI-ROLE LIQUID GLASS + 3D MOLECULE NETWORK         -->
+    <!-- ====================================================================== -->
+    <section id="login-screen" class="fixed inset-0 z-20 flex items-center justify-center p-4">
+        <!-- 3D Molecule Canvas -->
+        <canvas id="molecule-3d-canvas" class="fixed inset-0 w-full h-full -z-10"></canvas>
+
+        <div class="relative z-10 w-full max-w-md rounded-3xl p-7 sm:p-9 rgb-border">
+                <div class="text-center mb-7">
+                    <img src="images/logo.jpg" alt="SIM-Sekolah Logo" class="w-20 h-20 mx-auto mb-4 rounded-2xl object-cover shadow-lg shadow-blue-500/30">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-600 dark:text-cyan-400 mb-2">
+                    <i class="fa-solid fa-sparkles"></i> Liquid Glass Edition
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">SIM-SEKOLAH PRO</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sistem Informasi Akademik & Presensi Terpadu</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                        Pilih Hak Akses (Role)
+                    </label>
+                    <select id="login-role-select" onchange="selectLoginRole(this.value)" class="w-full rounded-2xl px-3.5 py-2.5 glass-input text-sm">
+                        <option value="Admin">Admin / TU</option>
+                        <option value="Guru">Guru / Wali</option>
+                        <option value="Guru BK">Guru BK</option>
+                        <option value="Kepsek">Kepala Sekolah</option>
+                        <option value="Panitia PKL">Panitia PKL</option>
+                        <option value="Siswa">Siswa</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">NIP / NIS / Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-card text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
+                        <input id="login-username" type="text" required value="admin" class="w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm glass-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
+                        <input id="login-password" type="password" required value="Smkmakacca" class="w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm glass-input">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+                    <span>Masuk ke Sistem</span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 2. APLIKASI UTAMA (5 PORTAL TERKLASIFIKASI & 18 MODUL)                 -->
+    <!-- ====================================================================== -->
+    <div id="app-shell" class="hidden relative z-10 min-h-screen flex">
+        <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigasi -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 lg:w-72 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-2xl border-r border-slate-200/60 dark:border-white/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-4 border-b border-slate-200/60 dark:border-white/10">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-500 dark:text-cyan-400">Menu Navigasi</h2>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-xl hover:bg-white/20"><i class="fa-solid fa-xmark text-slate-500"></i></button>
+                </div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400" id="sidebar-role-badge">Role: —</div>
+            </div>
+            <nav id="sidebar-menu" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-1"></nav>
+            <div class="p-4 border-t border-slate-200/60 dark:border-white/10">
+                <div onclick="navigateModule('portal-pengaturan', 'pengaturan-profile')" title="Pengaturan Profil" class="mb-3 flex items-center gap-3 p-2.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/10 cursor-pointer transition">
+                    <div id="sidebar-user-avatar" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-xs shadow shrink-0">--</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-user-name" class="text-xs font-bold truncate text-slate-700 dark:text-slate-200">—</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1"><i class="fa-solid fa-gear"></i> <span id="sidebar-user-role">Pengaturan Profil</span></p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                </div>
+                <button onclick="navigateModule('portal-pengaturan', 'pengaturan-profile')" title="Pengaturan Profil" class="w-full flex items-center gap-2.5 px-3 py-2 mb-2 rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/20 text-xs font-semibold cursor-pointer transition">
+                    <i class="fa-solid fa-gear"></i> Pengaturan Profil
+                </button>
+                <button onclick="handleLogout()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 lg:ml-72 min-w-0 flex flex-col">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-20 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-2xl border-b border-slate-200/60 dark:border-white/10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-white/20"><i class="fa-solid fa-bars text-slate-600 dark:text-slate-300"></i></button>
+                        <img src="images/logo.jpg" alt="SIM-Sekolah Logo" class="w-9 h-9 rounded-2xl object-cover shadow-md">
+                        <div>
+                            <h1 class="text-sm font-extrabold tracking-tight">SIM-SEKOLAH PRO</h1>
+                            <p id="header-title" class="text-[10px] text-slate-500 dark:text-slate-400">Dashboard Utama</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/10">
+                            <i class="fa-solid fa-clock text-cyan-500 text-xs"></i>
+                            <span id="live-clock" class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">00:00:00</span>
+                        </div>
+                        <button onclick="toggleTheme()" title="Ganti Tema Dark / Light" class="p-2.5 rounded-xl liquid-glass hover:scale-105 transition">
+                            <i id="theme-icon-app" class="fa-solid fa-moon text-indigo-600 dark:text-amber-400 text-sm"></i>
+                        </button>
+                        <button onclick="navigateModule('portal-pengaturan', 'pengaturan-profile')" title="Pengaturan Profil" class="p-2.5 rounded-xl liquid-glass hover:scale-105 transition cursor-pointer">
+                            <i class="fa-solid fa-gear text-slate-500 dark:text-slate-300 text-sm"></i>
+                        </button>
+                        <div onclick="navigateModule('portal-pengaturan', 'pengaturan-profile')" title="Pengaturan Profil" class="hidden sm:flex w-8 h-8 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 items-center justify-center text-white font-bold text-xs shadow-lg cursor-pointer overflow-hidden" id="user-initials">AD</div>
+                        <div class="hidden sm:block text-right">
+                            <p id="user-name" class="text-xs font-semibold text-slate-700 dark:text-slate-200">—</p>
+                            <p id="user-title" class="text-[10px] text-slate-500 dark:text-slate-400">—</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Portal Switcher -->
+                <div id="portal-switcher" class="px-4 pb-4 hidden"></div>
+            </header>
+
+            <!-- Module Content -->
+            <div id="module-content" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto"></div>
+        </main>
+    </div>
+
+    <!-- Modal CRUD Universal -->
+    <div id="crud-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl liquid-glass p-6 max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="crud-modal-title" class="font-bold text-sm">Tambah Data</h3>
+                <button onclick="closeCrudModal()" class="p-1.5 rounded-xl hover:bg-white/20"><i class="fa-solid fa-xmark text-slate-500"></i></button>
+            </div>
+            <form id="crud-form" onsubmit="handleCrudSubmit(event)" class="space-y-3.5">
+                <input type="hidden" id="crud-entity" name="entity">
+                <input type="hidden" id="crud-index" name="index" value="-1">
+                <div id="crud-fields" class="space-y-3.5"></div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10">
+                    <button type="button" onclick="closeCrudModal()" class="px-4 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold shadow">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cetak / PDF Preview -->
+    <div id="pdf-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-3xl bg-white dark:bg-slate-900 p-8 animate-in fade-in zoom-in-95 duration-200" id="print-area"></div>
+    </div>
+
+</body>
+</html>
